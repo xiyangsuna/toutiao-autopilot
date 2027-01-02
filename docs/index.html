@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toutiao Autopilot · 今日头条自动化运营 Skill</title>
+<meta name="description" content="实测账本法运营今日头条：真实时效选题、爆款点打分硬线、发布前门禁、台账复盘。凑不齐五件套，不发。">
+<style>
+  :root{
+    --ink:#1a1a2e; --muted:#5b5b6e; --line:#e6e6ee; --paper:#fbfbfd;
+    --accent:#c8372d; /* 印章红：只用在硬线与关键动作上 */
+    --accent-soft:#fdf0ef; --ok:#1e7d46; --card:#ffffff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--paper);color:var(--ink);line-height:1.7}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+  header{padding:72px 0 40px;border-bottom:1px solid var(--line)}
+  .kicker{font-size:13px;letter-spacing:.18em;color:var(--accent);font-weight:600}
+  h1{font-size:40px;line-height:1.25;margin:14px 0 10px;font-weight:800}
+  h1 .thin{display:block;font-size:19px;font-weight:500;color:var(--muted);margin-top:10px}
+  .formula{margin-top:26px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);padding:18px 20px;border-radius:10px;font-size:16px}
+  .formula b{color:var(--accent)}
+  .install{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .install code{background:#14142b;color:#f2f2fa;padding:10px 16px;border-radius:8px;font-size:14px}
+  .install button{border:1px solid var(--line);background:var(--card);padding:10px 14px;border-radius:8px;cursor:pointer;font-size:14px}
+  .install button:active{transform:scale(.97)}
+  section{padding:44px 0;border-bottom:1px solid var(--line)}
+  h2{font-size:24px;margin-bottom:6px}
+  .sub{color:var(--muted);font-size:14px;margin-bottom:22px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;transition:transform .2s ease,box-shadow .2s ease}
+  .card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(26,26,46,.07)}
+  .card h3{font-size:16px;margin-bottom:6px}
+  .card p{font-size:14px;color:var(--muted)}
+  .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin-bottom:8px;font-weight:600}
+  .tag.gray{background:#f0f0f5;color:var(--muted)}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+  .step{flex:1 1 120px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center;font-size:14px}
+  .step b{display:block;font-size:13px;color:var(--accent)}
+  .arrow{align-self:center;color:var(--muted)}
+  .gates{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+  .gate{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--card);font-size:14px}
+  .gate b{color:var(--accent);margin-right:6px}
+  .rules{list-style:none}
+  .rules li{padding:10px 0;border-bottom:1px dashed var(--line);font-size:15px}
+  .rules li:last-child{border-bottom:none}
+  .rules b{color:var(--accent)}
+  .fade{opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .45s ease}
+  .fade.in{opacity:1;transform:none}
+  footer{padding:36px 0 56px;color:var(--muted);font-size:13px}
+  @media (prefers-reduced-motion: reduce){.fade{opacity:1;transform:none;transition:none} html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="fade in">
+  <div class="kicker">TOUTIAO AUTOPILOT</div>
+  <h1>今日头条自动化运营
+    <span class="thin">不写观点先行，不写故事套娃；每篇是一本可核对的账。</span>
+  </h1>
+  <div class="formula">
+    一篇合格稿 = <b>1 个真实任务</b> + <b>1 组真实数字</b> + <b>1 个踩坑</b> + <b>1 个可复现步骤</b> + <b>1 个站队问题</b>。<br>
+    凑不齐五件套，不发。宁缺毋滥。
+  </div>
+  <div class="install">
+    <code id="installCmd">npx skills add xiyangsuna/toutiao-autopilot</code>
+    <button onclick="copyInstall(this)">复制安装命令</button>
+  </div>
+</header>
+
+<section class="fade">
+  <h2>日更流水线</h2>
+  <p class="sub">三道闸门串联：标题/封面过点击闸 → 开头与结构过完读闸 → 结尾分歧过互动闸。</p>
+  <div class="flow">
+    <div class="step"><b>07:30</b>灵感采集<br>扫 X / 小红书 / 热榜</div><div class="arrow">→</div>
+    <div class="step"><b>08:00</b>出稿<br>文章为主 · 配图同步</div><div class="arrow">→</div>
+    <div class="step"><b>08:30</b>门禁 + 打分<br>A–G 逐项 · ≥8.5 才发</div><div class="arrow">→</div>
+    <div class="step"><b>确认后</b>官方后台发布<br>逐条确认 · AI 声明</div><div class="arrow">→</div>
+    <div class="step"><b>次日</b>台账复盘<br>一次只改一个变量</div>
+  </div>
+</section>
+
+<section class="fade">
+  <h2>核心能力</h2>
+  <p class="sub">方法论全部来自真实运营的批评与定版，不是通用写作模板。</p>
+  <div class="grid">
+    <div class="card"><span class="tag">选题</span><h3>当下灵感选题</h3><p>先扫 X + 小红书 + 头条热榜当下热门；事件 48 小时内或长尾搜索题，旧闻不写「最近」。选题五源过四关才进池。</p></div>
+    <div class="card"><span class="tag">标题</span><h3>六簇标题公式</h3><p>数字/金额/身份/原话四件套至少占二，核心信息进前 15 字，禁震惊体；A/B 双标题分工：信息型 + 冲突型。</p></div>
+    <div class="card"><span class="tag">打分</span><h3>爆款点打分硬线</h3><p>六维打分 + 脚本规则预检，低于 8.5 改稿或放弃，不带病发布。打分有否决权。</p></div>
+    <div class="card"><span class="tag">门禁</span><h3>发布前门禁 A–G</h3><p>选题/真实/标题/内容/排版配图/发布/节奏七关逐项勾选附证据，任一不过不发；数量不够就少发，不凑数。</p></div>
+    <div class="card"><span class="tag">排版</span><h3>爆款排版规范</h3><p>段间不加空行、只小标题前后留空；每 200–300 字一图，图有信息量；发布前手机预览截图验收，不过关不发布。</p></div>
+    <div class="card"><span class="tag">复盘</span><h3>台账复盘闭环</h3><p>展现/点击/完读/评论/收藏/涨粉/收益全记账；14 天判定继续/调整/停止，一次只改一个变量，验证有效的写法沉淀回 skill。</p></div>
+  </div>
+</section>
+
+<section class="fade">
+  <h2>高级模块（黑科技）</h2>
+  <p class="sub">2027-01-02 新增 M1–M9：只做合规内的高级技巧——情报、评分、生产提效与数据闭环。不碰刷量、搬运洗稿、协议发布。</p>
+  <div class="grid">
+    <div class="card"><span class="tag">M1 · 情报</span><h3>跨平台热度时间差雷达</h3><p>同一话题在 X/小红书已热、头条还没写烂 = 最佳下刀窗口；热度按小时衰减，48 小时自动出池。</p></div>
+    <div class="card"><span class="tag">M2 · 情报</span><h3>搜索下拉与评论区需求验证</h3><p>有下拉联想词才算已验证需求；评论区读者原话直接进需求池，标题埋读者真正搜的词。</p></div>
+    <div class="card"><span class="tag">M3 · 标题</span><h3>标题 CTR 预检 2.0</h3><p>四件套命中、前 15 字信息密度可复算；标题承诺登记进台账，发后逐条核对正文是否兑现。</p></div>
+    <div class="card"><span class="tag">M4 · 封面</span><h3>封面三图差异度检查</h3><p>三图必须分工不同：主体特写 / 数字对比 / 场景结果；三张同类等于一张，直接重选。</p></div>
+    <div class="card"><span class="tag">M5 · 生产</span><h3>微头条探针 → 扩写升级线</h3><p>未验证话题先发 200 字探针，24 小时数据达标才扩写成文章，省下长文沉没成本。</p></div>
+    <div class="card"><span class="tag">M6 · 评分</span><h3>打分自校准</h3><p>每 14 天对照预测分与实际点击/完读，输出权重调整建议；人工确认才改线，改动记 CHANGELOG。</p></div>
+    <div class="card"><span class="tag">M7 · 节奏</span><h3>发布时段优化与同题冷却</h3><p>时段推荐来自自己台账的历史表现；同主题 24 小时冷却自动核查，撞题顺延并标注原因。</p></div>
+    <div class="card"><span class="tag">M8 · 实验</span><h3>单变量实验登记</h3><p>每次调整登记变量、对照篇与观察窗；结论只许三种：有效沉淀 / 无效回滚 / 样本不足。</p></div>
+    <div class="card"><span class="tag">M9 · 合规</span><h3>合规哨兵预检</h3><p>脚本先筛一遍：时效词无日期、数字无出处、五件套缺项、禁用词、标题硬指标。只报警，不改稿。</p></div>
+  </div>
+</section>
+
+<section class="fade">
+  <h2>发布前门禁 A–G</h2>
+  <p class="sub">源自 2026-12-29 首发 6 篇的反思：方法论没变成门禁，就会选题偷懒、发布零验收。</p>
+  <div class="gates">
+    <div class="gate"><b>A</b>选题关 · 来源与时效</div>
+    <div class="gate"><b>B</b>真实关 · 数字有出处</div>
+    <div class="gate"><b>C</b>标题关 · 四件套占二</div>
+    <div class="gate"><b>D</b>内容关 · 五件套齐全</div>
+    <div class="gate"><b>E</b>排版配图关 · 看成品</div>
+    <div class="gate"><b>F</b>发布关 · 打分 ≥8.5</div>
+    <div class="gate"><b>G</b>节奏关 · 质量优先于数量</div>
+  </div>
+</section>
+
+<section class="fade">
+  <h2>合规边界</h2>
+  <ul class="rules">
+    <li><b>发布路径</b>：只走今日头条官方创作者后台，逐条经账号本人确认，每篇勾选 AI 声明。</li>
+    <li><b>不做</b>：cookie 提取、协议发布、批量刷量、搬运洗稿、冒充身份、虚构亲身经历。</li>
+    <li><b>数字纪律</b>：实测或标源；别人的数字标「作者自述，未独立核验」并标日期；查不到写「未获取」，绝不编。</li>
+    <li><b>收益预期</b>：实测者累计几十到几百元量级；前 14 天只看展现/点击/完读趋势，不承诺收益。</li>
+  </ul>
+</section>
+
+<footer>
+  Toutiao Autopilot · MIT License · 仓库：github.com/xiyangsuna/toutiao-autopilot<br>
+  本页是方法论展示页；运营数据以仓库内 docs/ops 台账为准，未验证的内容不在此页宣称已验证。
+</footer>
+
+</div>
+<script>
+  function copyInstall(btn){
+    var t=document.getElementById('installCmd').innerText;
+    if(navigator.clipboard){navigator.clipboard.writeText(t);}
+    btn.innerText='已复制'; setTimeout(function(){btn.innerText='复制安装命令';},1600);
+  }
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{threshold:.08});
+  document.querySelectorAll('.fade').forEach(function(el){io.observe(el);});
+</script>
+</body>
+</html>

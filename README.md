@@ -22,6 +22,7 @@ npx skills add xiyangsuna/toutiao-autopilot
 5. **爆款点打分硬线**：六维打分 + `scripts/score.py` 规则预检，低于 8.5 改稿或放弃，不带病发布。
 6. **发布前门禁 A–G**：选题/真实/标题/内容/排版配图/发布/节奏逐项勾选，任一不过不发；官方后台逐条确认、AI 声明。
 7. **台账复盘**：展现/点击/完读/评论/收藏/涨粉/收益，14 天判定，一次只改一个变量。
+8. **高级模块（黑科技）**：跨平台热度时间差雷达、搜索下拉需求验证、标题 CTR 预检 2.0、封面三图差异度、微头条探针扩写线、打分自校准、时段优化与同题冷却、单变量实验登记、合规哨兵预检（`scripts/precheck_plus.py`）。详见 `skills/toutiao-autopilot/references/advanced-modules.md`。
 
 ## 快速开始
 
@@ -31,17 +32,25 @@ npx skills add xiyangsuna/toutiao-autopilot
 
 ```bash
 python3 scripts/score.py --title "做网站第 1 天就卡了 4 小时，问题不在代码" --file examples/sample-draft.md
+python3 scripts/precheck_plus.py --title "做网站第 1 天就卡了 4 小时，问题不在代码" --file examples/sample-draft.md
 ```
+
+## 展示页
+
+`docs/index.html`：公式、流水线、核心能力、高级模块、门禁与合规边界的单页展示（GitHub Pages 启用后可在线打开）。
 
 ## 目录
 
 ```text
 skills/toutiao-autopilot/SKILL.md        # 技能入口
-skills/toutiao-autopilot/references/     # 标题模板 / 方法论摘要
+skills/toutiao-autopilot/references/     # 标题模板 / 高级模块（黑科技）
 scripts/score.py                         # 爆款点规则预检
+scripts/precheck_plus.py                 # 合规哨兵预检（M9）
+docs/index.html                          # 展示页
 docs/github-audit.md                     # GitHub 同类项目审计与借鉴决策
 examples/sample-draft.md                 # 示例草稿
 tests/test_score.py                      # 测试
+CHANGELOG.md                             # 变更记录
 ```
 
 ## 合规边界
